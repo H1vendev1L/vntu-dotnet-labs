@@ -2,5 +2,6 @@
   <Folder Name="/src/">
     <Project Path="src/Pract01.UnitConverter/Pract01.UnitConverter.csproj" />
     <Project Path="src/Pract02.CompanyEmployees/Pract02.CompanyEmployees.csproj" />
+    <Project Path="src/Pract03.ParcelTracking/Pract03.ParcelTracking.csproj" />
   </Folder>
 </Solution>

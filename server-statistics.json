@@ -1,0 +1,55 @@
+{
+  "GeneratedAt": "2026-12-17T10:44:13.0836051+02:00",
+  "TotalServers": 4,
+  "TotalLogEntries": 24,
+  "Servers": [
+    {
+      "Server": "web-01",
+      "Region": "eu-central",
+      "SlaMs": 250,
+      "TotalRequests": 9,
+      "InfoCount": 5,
+      "WarnCount": 2,
+      "ErrorCount": 2,
+      "AverageResponseMs": 208.33,
+      "MaxResponseMs": 420,
+      "Status": "активний"
+    },
+    {
+      "Server": "web-02",
+      "Region": "eu-west",
+      "SlaMs": 300,
+      "TotalRequests": 8,
+      "InfoCount": 4,
+      "WarnCount": 2,
+      "ErrorCount": 2,
+      "AverageResponseMs": 269.38,
+      "MaxResponseMs": 540,
+      "Status": "активний"
+    },
+    {
+      "Server": "web-03",
+      "Region": "us-east",
+      "SlaMs": 400,
+      "TotalRequests": 7,
+      "InfoCount": 5,
+      "WarnCount": 1,
+      "ErrorCount": 1,
+      "AverageResponseMs": 173.57,
+      "MaxResponseMs": 320,
+      "Status": "активний"
+    },
+    {
+      "Server": "web-04",
+      "Region": "eu-north (резерв)",
+      "SlaMs": 250,
+      "TotalRequests": 0,
+      "InfoCount": 0,
+      "WarnCount": 0,
+      "ErrorCount": 0,
+      "AverageResponseMs": null,
+      "MaxResponseMs": null,
+      "Status": "немає запитів"
+    }
+  ]
+}

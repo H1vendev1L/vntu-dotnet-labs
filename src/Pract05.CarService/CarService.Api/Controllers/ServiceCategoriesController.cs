@@ -1,4 +1,5 @@
 using CarService.Api.Dtos;
+using CarService.Api.Exceptions;
 using CarService.Api.Mapping;
 using CarService.DAL.Data;
 using CarService.DAL.Entities;
@@ -37,26 +38,19 @@ public class ServiceCategoriesController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ServiceCategoryDto>> GetById(int id, CancellationToken cancellationToken)
     {
-        ServiceCategory? category = await _db.ServiceCategories
+        ServiceCategory category = await _db.ServiceCategories
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-
-        if (category is null)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Категорію не знайдено",
-                detail: $"Категорію з Id = {id} не знайдено.");
-        }
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Категорію з Id = {id} не знайдено.");
 
         return Ok(category.ToDto());
     }
 
     // GET: /api/service-categories/{id}/services
     [HttpGet("{id:int}/services")]
-    [ProducesResponseType<List<ServiceDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<List<ServiceListItemDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<List<ServiceDto>>> GetServicesByCategory(
+    public async Task<ActionResult<List<ServiceListItemDto>>> GetServicesByCategory(
         int id,
         CancellationToken cancellationToken)
     {
@@ -65,10 +59,7 @@ public class ServiceCategoriesController : ControllerBase
 
         if (!categoryExists)
         {
-            return Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Категорію не знайдено",
-                detail: $"Категорію з Id = {id} не знайдено.");
+            throw new NotFoundException($"Категорію з Id = {id} не знайдено.");
         }
 
         List<Service> services = await _db.Services
@@ -78,7 +69,7 @@ public class ServiceCategoriesController : ControllerBase
             .OrderBy(s => s.Code)
             .ToListAsync(cancellationToken);
 
-        return Ok(services.Select(s => s.ToDto()).ToList());
+        return Ok(services.Select(s => s.ToListItemDto()).ToList());
     }
 
     // POST: /api/service-categories
@@ -97,10 +88,7 @@ public class ServiceCategoriesController : ControllerBase
 
         if (nameExists)
         {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "Конфлікт назви категорії",
-                detail: $"Категорія з назвою «{dto.Name.Trim()}» уже існує.");
+            throw new ConflictException($"Категорія з назвою «{dto.Name.Trim()}» уже існує.");
         }
 
         ServiceCategory category = dto.ToEntity();
@@ -122,16 +110,9 @@ public class ServiceCategoriesController : ControllerBase
         SaveServiceCategoryDto dto,
         CancellationToken cancellationToken)
     {
-        ServiceCategory? category = await _db.ServiceCategories
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-
-        if (category is null)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Категорію не знайдено",
-                detail: $"Категорію з Id = {id} не знайдено.");
-        }
+        ServiceCategory category = await _db.ServiceCategories
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Категорію з Id = {id} не знайдено.");
 
         string normalizedName = dto.Name.Trim().ToLower();
 
@@ -140,10 +121,7 @@ public class ServiceCategoriesController : ControllerBase
 
         if (duplicateName)
         {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "Конфлікт назви категорії",
-                detail: $"Інша категорія вже має назву «{dto.Name.Trim()}».");
+            throw new ConflictException($"Інша категорія вже має назву «{dto.Name.Trim()}».");
         }
 
         category.UpdateFrom(dto);
@@ -159,26 +137,17 @@ public class ServiceCategoriesController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        ServiceCategory? category = await _db.ServiceCategories
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-
-        if (category is null)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Категорію не знайдено",
-                detail: $"Категорію з Id = {id} не знайдено.");
-        }
+        ServiceCategory category = await _db.ServiceCategories
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Категорію з Id = {id} не знайдено.");
 
         bool hasServices = await _db.Services
             .AnyAsync(s => s.ServiceCategoryId == id, cancellationToken);
 
         if (hasServices)
         {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "Неможливо видалити категорію",
-                detail: $"Категорія «{category.Name}» містить прив'язані послуги. Спочатку видаліть або перенесіть їх.");
+            throw new ConflictException(
+                $"Категорія «{category.Name}» містить прив'язані послуги. Спочатку видаліть або перенесіть їх.");
         }
 
         _db.ServiceCategories.Remove(category);

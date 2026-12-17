@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using CarService.Api.Exceptions;
 using CarService.Api.Helpers;
 using CarService.DAL.Data;
 using Microsoft.EntityFrameworkCore;
@@ -11,26 +13,27 @@ public class Program
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-        // Контролери та генерація OpenAPI-документа
-        builder.Services.AddControllers();
+        // Контролери + серіалізація enum у вигляді рядків
+        builder.Services.AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
+
         builder.Services.AddOpenApi();
 
-        // Стандартизовані відповіді про помилки у форматі RFC 9457 (ProblemDetails)
+        // ProblemDetails + глобальний обробник власних винятків
         builder.Services.AddProblemDetails();
+        builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
-        // Реєстрація EF Core DbContext для SQLite
         string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlite(connectionString));
 
-        // Бонусна власна служба DI (без слова "Service" у назві, щоб не плутати із сутністю Service).
-        // Час життя: Singleton — клас не зберігає стану (stateless), не залежить від AppDbContext
-        // і є потокобезпечним, тому один екземпляр безпечно перевикористовується всіма HTTP-запитами.
         builder.Services.AddSingleton<IRepairCodeFormatter, RepairCodeFormatter>();
 
         WebApplication app = builder.Build();
 
-        // Глобальна обробка неперехоплених винятків через ProblemDetails
         app.UseExceptionHandler();
 
         if (app.Environment.IsDevelopment())
@@ -38,8 +41,11 @@ public class Program
             app.MapOpenApi();
             app.MapScalarApiReference();
         }
+        else
+        {
+            app.UseHttpsRedirection();
+        }
 
-        app.UseHttpsRedirection();
         app.UseAuthorization();
         app.MapControllers();
 

@@ -1,9 +1,6 @@
 namespace CarService.Api.Dtos;
 
-/// <summary>
-/// DTO для повернення послуги автосервісу клієнту.
-/// </summary>
-public sealed record ServiceDto(
+public sealed record ServiceDetailsDto(
     int Id,
     int ServiceCategoryId,
     string CategoryName,

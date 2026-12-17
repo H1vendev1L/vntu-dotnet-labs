@@ -26,17 +26,19 @@ public sealed class AppExceptionHandler : IExceptionHandler
             NotFoundException ex => (StatusCodes.Status404NotFound, "Ресурс не знайдено", ex.Message),
             ConflictException ex => (StatusCodes.Status409Conflict, "Конфлікт стану або даних", ex.Message),
             BadRequestException ex => (StatusCodes.Status400BadRequest, "Некоректний запит", ex.Message),
+            UnauthorizedException ex => (StatusCodes.Status401Unauthorized, "Потрібна авторизація", ex.Message),
+            ForbiddenException ex => (StatusCodes.Status403Forbidden, "Доступ заборонено", ex.Message),
             _ => (StatusCodes.Status500InternalServerError, "Внутрішня помилка сервера", "Сталася неочікувана помилка.")
         };
 
         if (statusCode == StatusCodes.Status500InternalServerError)
         {
-            _logger.LogError(exception, "Неперехоплений виняток під час обробки запиту {Method} {Path}",
+            _logger.LogError(exception, "Неперехоплений виняток під час обробки {Method} {Path}",
                 httpContext.Request.Method, httpContext.Request.Path);
         }
         else
         {
-            _logger.LogWarning("Бізнес-помилка {StatusCode}: {Message}", statusCode, exception.Message);
+            _logger.LogWarning("Помилка {StatusCode}: {Message}", statusCode, exception.Message);
         }
 
         httpContext.Response.StatusCode = statusCode;

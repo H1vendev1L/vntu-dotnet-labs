@@ -1,8 +1,10 @@
+using CarService.Api.Auth;
 using CarService.Api.Dtos;
 using CarService.Api.Exceptions;
 using CarService.Api.Mapping;
 using CarService.DAL.Data;
 using CarService.DAL.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +23,7 @@ public class ServiceCategoriesController : ControllerBase
 
     // GET: /api/service-categories
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType<List<ServiceCategoryDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<ServiceCategoryDto>>> GetAll(CancellationToken cancellationToken)
     {
@@ -34,6 +37,7 @@ public class ServiceCategoriesController : ControllerBase
 
     // GET: /api/service-categories/{id}
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType<ServiceCategoryDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ServiceCategoryDto>> GetById(int id, CancellationToken cancellationToken)
@@ -48,6 +52,7 @@ public class ServiceCategoriesController : ControllerBase
 
     // GET: /api/service-categories/{id}/services
     [HttpGet("{id:int}/services")]
+    [AllowAnonymous]
     [ProducesResponseType<List<ServiceListItemDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<List<ServiceListItemDto>>> GetServicesByCategory(
@@ -74,8 +79,11 @@ public class ServiceCategoriesController : ControllerBase
 
     // POST: /api/service-categories
     [HttpPost]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [ProducesResponseType<ServiceCategoryDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ServiceCategoryDto>> Create(
         SaveServiceCategoryDto dto,
@@ -101,8 +109,11 @@ public class ServiceCategoriesController : ControllerBase
 
     // PUT: /api/service-categories/{id}
     [HttpPut("{id:int}")]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
@@ -132,7 +143,10 @@ public class ServiceCategoriesController : ControllerBase
 
     // DELETE: /api/service-categories/{id}
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)

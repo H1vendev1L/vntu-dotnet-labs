@@ -1,3 +1,4 @@
+using CarService.Api.Auth;
 using CarService.Api.Common;
 using CarService.Api.Dtos;
 using CarService.Api.Exceptions;
@@ -5,6 +6,7 @@ using CarService.Api.Helpers;
 using CarService.Api.Mapping;
 using CarService.DAL.Data;
 using CarService.DAL.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,6 +27,7 @@ public class ServicesController : ControllerBase
 
     // GET: /api/services?categoryId=1&search=заміна&sortBy=price&sortDesc=true&page=1&pageSize=10
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType<PagedResult<ServiceListItemDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResult<ServiceListItemDto>>> GetAll(
@@ -65,6 +68,7 @@ public class ServicesController : ControllerBase
 
     // GET: /api/services/{id}
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType<ServiceDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ServiceDetailsDto>> GetById(int id, CancellationToken cancellationToken)
@@ -80,6 +84,7 @@ public class ServicesController : ControllerBase
 
     // GET: /api/services/by-code/{code}
     [HttpGet("by-code/{code}")]
+    [AllowAnonymous]
     [ProducesResponseType<ServiceDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -104,8 +109,11 @@ public class ServicesController : ControllerBase
 
     // POST: /api/services
     [HttpPost]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [ProducesResponseType<ServiceDetailsDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ServiceDetailsDto>> Create(
@@ -138,8 +146,11 @@ public class ServicesController : ControllerBase
 
     // PUT: /api/services/{id}
     [HttpPut("{id:int}")]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
@@ -178,7 +189,10 @@ public class ServicesController : ControllerBase
 
     // DELETE: /api/services/{id}
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

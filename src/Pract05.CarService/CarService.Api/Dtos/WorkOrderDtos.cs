@@ -35,7 +35,7 @@ public sealed record WorkOrderDetailsDto(
 public sealed class CreateWorkOrderDto
 {
     [Range(1, int.MaxValue, ErrorMessage = "ClientId має бути додатним числом.")]
-    public int ClientId { get; set; }
+    public int? ClientId { get; set; }
 
     [Required(ErrorMessage = "Модель автомобіля є обов'язковою.")]
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Модель автомобіля має містити від 2 до 100 символів.")]
